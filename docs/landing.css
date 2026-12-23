@@ -1,0 +1,1223 @@
+/*
+ * Página de Tono Fiel. La idea: la página llega desafinada y quien la visita la afina.
+ *
+ * Los colores salen de temas.css (los mismos de la app). Dos variables mueven casi todo:
+ *   --desafine  0 (afinada) a 1 (50 cents): descuadra el título de la portada.
+ *   --giro      ángulo de la aguja grande.
+ * Cada letra trae su propio desvío en --n y --m (los pone vida.js). Sin JavaScript todo queda afinado.
+ */
+
+@font-face {
+    font-family: "Anybody";
+    src: url("/tono-fiel-descargas/fuentes/anybody.woff2") format("woff2");
+    font-weight: 100 900;
+    font-stretch: 50% 150%;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Instrument Sans";
+    src: url("/tono-fiel-descargas/fuentes/instrument-sans.woff2") format("woff2");
+    font-weight: 400 700;
+    font-stretch: 75% 100%;
+    font-display: swap;
+}
+
+:root {
+    --desafine: 0;
+    --giro: 0deg;
+    --prisa: 0;
+    --margen: clamp(1.25rem, 5vw, 5rem);
+    /* Resorte: pasa de largo, vuelve y se asienta, como una aguja. */
+    --resorte: linear(
+        0,
+        0.009,
+        0.035 2.1%,
+        0.141,
+        0.281 6.7%,
+        0.723 12.9%,
+        0.938 16.7%,
+        1.077,
+        1.121 24.2%,
+        1.149 27.8%,
+        1.13 32%,
+        0.99 45%,
+        0.978 51%,
+        1.003 69%,
+        1
+    );
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 4.5rem;
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    background: var(--fondo);
+    color: var(--texto);
+    font:
+        1.0625rem/1.6 "Instrument Sans",
+        system-ui,
+        sans-serif;
+    overflow-x: clip;
+}
+
+h1,
+h2,
+h3 {
+    margin: 0;
+    font-family: "Anybody", "Arial Black", sans-serif;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+}
+
+h2 {
+    font-size: clamp(2.2rem, 5.6vw, 4.6rem);
+}
+
+h3 {
+    font-size: 1.7rem;
+}
+
+p {
+    margin: 0;
+    text-wrap: pretty;
+}
+
+a {
+    color: var(--acento-texto);
+    text-underline-offset: 0.2em;
+}
+
+button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+:focus-visible {
+    outline: 3px solid var(--cerca);
+    outline-offset: 3px;
+}
+
+.saltar {
+    position: fixed;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 20;
+    padding: 0.6rem 1rem;
+    background: var(--panel);
+    transform: translateY(-200%);
+}
+
+.saltar:focus {
+    transform: none;
+}
+
+/* ───────── Barra ───────── */
+
+.barra {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: clamp(0.75rem, 2.5vw, 2rem);
+    height: 4rem;
+    padding: 0 var(--margen);
+    background: color-mix(in srgb, var(--fondo) 88%, transparent);
+    backdrop-filter: blur(10px);
+}
+
+.barra a {
+    color: var(--texto);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.barra a:hover {
+    color: var(--acento-texto);
+}
+
+.marca {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font:
+        750 1.15rem/1 "Anybody",
+        sans-serif;
+}
+
+.marca svg {
+    width: 2.1rem;
+    flex: none;
+}
+
+/* La aguja del logo se va hacia un lado al desplazar la página con prisa y vuelve al centro al parar. */
+.marca__aguja {
+    transform-origin: 32px 44px;
+    transform: rotate(calc(var(--prisa) * 62deg));
+}
+
+.barra__enlaces {
+    display: flex;
+    gap: clamp(0.75rem, 2vw, 1.75rem);
+    margin-left: auto;
+}
+
+.barra .barra__descargar {
+    padding: 0.5rem 1.1rem;
+    border-radius: 99px;
+    background: var(--acento);
+    color: var(--sobre-acento);
+    font-weight: 650;
+}
+
+.barra .barra__descargar:hover {
+    background: var(--acento-brillante);
+    color: var(--fondo);
+}
+
+.sonido {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem;
+    border: 0;
+    background: none;
+}
+
+.sonido svg {
+    width: 1.5rem;
+    fill: currentColor;
+}
+
+.sonido :is(.sonido__onda, .sonido__no) {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+}
+
+.sonido[aria-pressed="true"] .sonido__no,
+.sonido[aria-pressed="false"] .sonido__onda {
+    display: none;
+}
+
+/* ───────── Portada: el medidor gigante ───────── */
+
+.portada {
+    --ancho: min(1240px, 100vw, 158svh);
+    position: relative;
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    min-height: calc(100svh - 4rem);
+    padding-bottom: 3rem;
+    overflow: clip;
+}
+
+.medidor {
+    grid-area: 1 / 1;
+    width: var(--ancho);
+    touch-action: pan-y;
+}
+
+.medidor svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+    user-select: none;
+}
+
+.medidor input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.medidor:has(input:focus-visible) .aguja circle {
+    stroke: var(--texto);
+    stroke-width: 6;
+}
+
+.zona {
+    fill: none;
+    stroke-width: 20;
+}
+
+.zona--fiel {
+    stroke: var(--acento);
+    transition: stroke-width 0.5s var(--resorte);
+}
+
+.zona--cerca {
+    stroke: color-mix(in srgb, var(--cerca) 62%, var(--fondo));
+}
+
+.zona--lejos {
+    stroke: var(--linea);
+}
+
+.marca-c {
+    stroke: var(--linea);
+    stroke-width: 2.5;
+}
+
+.marca-c--larga {
+    stroke: var(--tenue);
+}
+
+.marca-n {
+    fill: var(--tenue);
+    font:
+        600 19px "Instrument Sans",
+        sans-serif;
+}
+
+.medidor__zona {
+    fill: none;
+    stroke: transparent;
+    stroke-width: 230;
+    pointer-events: stroke;
+    cursor: grab;
+}
+
+.arrastrando .medidor__zona {
+    cursor: grabbing;
+}
+
+.aguja {
+    fill: var(--cerca);
+    transform: rotate(var(--giro));
+    transform-origin: 600px 620px;
+    pointer-events: none;
+}
+
+.afinada .aguja {
+    fill: var(--acento);
+}
+
+.afinada .zona--fiel {
+    stroke-width: 34;
+}
+
+.onda {
+    fill: none;
+    stroke: var(--acento);
+    stroke-width: 3;
+    opacity: 0;
+    transform-origin: 600px 620px;
+}
+
+.celebra .onda {
+    animation: onda 1.5s cubic-bezier(0.1, 0.6, 0.3, 1) both;
+}
+
+.celebra .onda--1 {
+    animation-delay: 0.14s;
+}
+
+.celebra .onda--2 {
+    animation-delay: 0.28s;
+}
+
+@keyframes onda {
+    from {
+        opacity: 0.9;
+    }
+    to {
+        opacity: 0;
+        transform: scale(1.35);
+    }
+}
+
+.dicho {
+    grid-area: 1 / 1;
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    width: min(100%, 60rem);
+    padding: calc(var(--ancho) * 0.182) var(--margen) 0;
+    text-align: center;
+    pointer-events: none;
+}
+
+.dicho :is(a, button) {
+    pointer-events: auto;
+}
+
+.lectura {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.6rem;
+    margin-bottom: 0.9rem;
+    font:
+        700 1.5rem/1 "Anybody",
+        sans-serif;
+    color: var(--cerca);
+    font-variant-numeric: tabular-nums;
+}
+
+.lectura sub {
+    font-size: 0.6em;
+}
+
+.lectura span {
+    min-width: 4.2em;
+    text-align: left;
+}
+
+.afinada .lectura {
+    color: var(--acento-texto);
+}
+
+h1 {
+    font-size: clamp(2.7rem, min(7.4vw, 12svh), 6rem);
+    line-height: 0.95;
+}
+
+.linea {
+    display: block;
+    white-space: nowrap;
+}
+
+/* El ancho de cada letra es un eje de la fuente: al desafinar, unas se estiran y otras se aprietan. */
+h1 .letra {
+    display: inline-block;
+    font-variation-settings: "wdth" calc(100 + var(--m) * var(--desafine) * 48);
+    transform: translateY(calc(var(--n) * var(--desafine) * 0.3em)) rotate(calc(var(--m) * var(--desafine) * 11deg));
+}
+
+.viva .portada:not(.afinada) h1 .letra {
+    animation: temblor calc(0.5s + var(--k) * 0.5s) ease-in-out infinite alternate;
+}
+
+@keyframes temblor {
+    to {
+        translate: 0 calc(var(--desafine) * 0.035em);
+        rotate: calc(var(--desafine) * 2deg);
+    }
+}
+
+.celebra h1 .letra {
+    /* El color va aparte y sin resorte: al pasarse de largo daría un tinte rosado. */
+    animation:
+        salto 0.7s var(--resorte) both,
+        encender 0.7s ease-out both !important;
+    animation-delay: calc(var(--i) * 22ms) !important;
+}
+
+@keyframes salto {
+    from {
+        translate: 0 -0.16em;
+    }
+}
+
+@keyframes encender {
+    from {
+        color: var(--acento-texto);
+    }
+}
+
+.bajada {
+    max-width: 34rem;
+    margin-top: 1.3rem;
+    font-size: clamp(1.05rem, 1.6vw, 1.2rem);
+    color: var(--tenue);
+}
+
+.botones {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 1.7rem;
+}
+
+.boton {
+    padding: 0.8rem 1.4rem;
+    border: 2px solid var(--linea);
+    border-radius: 0.9rem;
+    background: var(--panel);
+    color: var(--texto);
+    font-weight: 650;
+    line-height: 1.25;
+    text-align: left;
+    text-decoration: none;
+    transition:
+        border-color 0.2s,
+        background 0.2s,
+        translate 0.45s var(--resorte);
+}
+
+.boton small {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 500;
+}
+
+.boton:hover {
+    border-color: var(--acento);
+    translate: 0 -3px;
+}
+
+.boton:active {
+    translate: 0 2px;
+}
+
+.boton--lleno,
+.boton[aria-pressed="true"] {
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--sobre-acento);
+}
+
+.boton--lleno:hover {
+    border-color: var(--acento-brillante);
+    background: var(--acento-brillante);
+    color: var(--fondo);
+}
+
+.pista {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.2rem 1rem;
+    min-height: 1.7rem;
+    margin-top: 1.4rem;
+}
+
+.enlace {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--acento-texto);
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+[data-microfono][aria-pressed="true"]::before {
+    content: "";
+    display: inline-block;
+    width: 0.65em;
+    height: 0.65em;
+    margin-right: 0.5em;
+    border-radius: 50%;
+    background: var(--alerta);
+    animation: grabando 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes grabando {
+    to {
+        opacity: 0.3;
+    }
+}
+
+/* ───────── Cuerdas entre secciones ───────── */
+
+.cuerda {
+    --grueso: 2px;
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: 7rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    touch-action: manipulation;
+}
+
+.cuerda::before {
+    content: "";
+    position: absolute;
+    inset: calc(50% - var(--grueso) / 2) 0 auto;
+    height: var(--grueso);
+    background: var(--tenue);
+}
+
+.cuerda svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+/* Con vida.js, la cuerda es un trazo que vibra y la línea fija sobra. */
+.viva .cuerda::before {
+    display: none;
+}
+
+.cuerda path {
+    fill: none;
+    stroke: var(--tenue);
+    stroke-width: var(--grueso);
+    transition: stroke 1.2s;
+}
+
+/* Las tres graves van entorchadas: un segundo trazo a rayitas imita el alambre enrollado. */
+.cuerda path + path {
+    stroke: var(--fondo);
+    stroke-width: calc(var(--grueso) * 0.6);
+    stroke-dasharray: 1 3;
+    opacity: 0.75;
+}
+
+.cuerda.suena path:first-of-type {
+    stroke: var(--acento);
+    transition-duration: 0s;
+}
+
+.cuerda span {
+    position: absolute;
+    left: var(--margen);
+    top: calc(50% - 2.1rem);
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--tenue);
+}
+
+.cuerda.suena span,
+.cuerda:hover span {
+    color: var(--acento-texto);
+}
+
+.cuerda--6 {
+    --grueso: 7px;
+}
+.cuerda--5 {
+    --grueso: 5.6px;
+}
+.cuerda--4 {
+    --grueso: 4.4px;
+}
+.cuerda--3 {
+    --grueso: 3px;
+}
+.cuerda--2 {
+    --grueso: 2.2px;
+}
+.cuerda--1 {
+    --grueso: 1.5px;
+}
+
+/* ───────── Secciones ───────── */
+
+section {
+    padding: clamp(2rem, 6vw, 5rem) 0;
+}
+
+.texto {
+    display: grid;
+    gap: 1.2rem;
+    padding: 0 var(--margen);
+    margin-bottom: clamp(2rem, 4vw, 3.5rem);
+}
+
+.texto h2 {
+    max-width: 15ch;
+}
+
+/* En pantallas anchas el texto va al lado del título, y cada sección se apoya en un borde distinto. */
+@media (min-width: 900px) {
+    .texto {
+        grid-template-columns: 3fr 2fr;
+        align-items: end;
+        gap: 4rem;
+    }
+
+    .locutores .texto,
+    .descargar .texto {
+        grid-template-columns: 2fr 3fr;
+    }
+
+    :is(.locutores, .descargar) .texto h2 {
+        order: 1;
+        justify-self: end;
+        text-align: right;
+    }
+
+    .disenos .texto {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        gap: 1.2rem;
+        text-align: center;
+    }
+
+    .disenos .texto h2 {
+        max-width: none;
+    }
+}
+
+.texto p {
+    max-width: 36rem;
+    font-size: 1.15rem;
+    color: var(--tenue);
+}
+
+/* Los títulos entran desafinados y se asientan; al desplazar rápido vuelven a soltarse un poco. */
+.viva h2 .letra {
+    display: inline-block;
+    transform: translateY(calc(var(--n) * (var(--suelta, 0) * 0.55em + var(--prisa-abs, 0) * 0.16em)))
+        rotate(calc(var(--m) * (var(--suelta, 0) * 24deg + var(--prisa-abs, 0) * 5deg)));
+}
+
+.viva h2.espera {
+    --suelta: 1;
+    opacity: 0;
+}
+
+.viva h2.espera .letra {
+    transition: none;
+}
+
+.viva h2.llega {
+    transition: opacity 0.2s;
+}
+
+.viva h2.llega .letra {
+    animation: afinarse 1.3s var(--resorte) both;
+    animation-delay: calc(var(--i) * 16ms);
+}
+
+@keyframes afinarse {
+    from {
+        transform: translateY(calc(var(--n) * 0.55em)) rotate(calc(var(--m) * 24deg));
+    }
+    to {
+        transform: none;
+    }
+}
+
+.palabra {
+    display: inline-block;
+    white-space: nowrap;
+}
+
+.mandos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1.5rem var(--margen) 0;
+}
+
+.mandos p {
+    flex: 1 1 18rem;
+    color: var(--tenue);
+}
+
+/* ───────── Historial ───────── */
+
+.rollo {
+    position: relative;
+    display: grid;
+    grid-template-columns: clamp(4.2rem, 9vw, 7rem) 1fr;
+    grid-template-rows: 100%;
+    height: clamp(24rem, 66svh, 38rem);
+    background: var(--panel);
+}
+
+.rollo__teclas {
+    display: grid;
+    grid-template-rows: repeat(13, 1fr);
+    touch-action: none;
+    user-select: none;
+    z-index: 1;
+}
+
+.rollo__teclas button {
+    padding: 0 0.7rem 0 0;
+    border: 0;
+    border-bottom: 1px solid var(--linea);
+    background: var(--tecla-blanca);
+    color: #1b2433;
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1;
+    text-align: right;
+}
+
+.rollo__teclas .negra {
+    width: 68%;
+    background: var(--tecla-negra);
+    color: #dfe7f1;
+}
+
+.rollo__teclas .toca {
+    background: var(--acento);
+    color: var(--sobre-acento);
+}
+
+.rollo canvas {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    cursor: crosshair;
+    scroll-margin: 5rem 0 7rem;
+    touch-action: pan-y;
+}
+
+.rollo__lectura {
+    position: absolute;
+    right: var(--margen);
+    top: 1rem;
+    display: flex;
+    align-items: baseline;
+    gap: 0.8rem;
+    padding: 0.4rem 0.9rem;
+    border-radius: 0.8rem;
+    background: color-mix(in srgb, var(--panel) 85%, transparent);
+    font:
+        800 clamp(2rem, 5vw, 3.4rem)/1 "Anybody",
+        sans-serif;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+}
+
+.rollo__lectura span {
+    font-size: 0.45em;
+}
+
+.rollo__lectura:not(:has(b:not(:empty))) {
+    display: none;
+}
+
+/* ───────── Locutores ───────── */
+
+.frase {
+    position: relative;
+    padding: clamp(4rem, 9vw, 8rem) var(--margen) clamp(3rem, 6vw, 5rem);
+    background: var(--panel);
+    font:
+        700 clamp(1.15rem, 7vw, 7rem)/1 "Anybody",
+        sans-serif;
+    font-variation-settings: "wdth" 82;
+    white-space: nowrap;
+    overflow: clip;
+}
+
+.frase__letras {
+    position: relative;
+    z-index: 1;
+}
+
+/* --alto y --bajo: altura de la voz en cada letra, con cantadito y neutra (en em; las pone vida.js). */
+.frase .letra {
+    display: inline-block;
+    white-space: pre;
+    transform: translateY(calc(var(--alto, 0) * -1em));
+    transition: transform 0.9s var(--resorte);
+    transition-delay: calc(var(--i) * 14ms);
+}
+
+.frase[data-tono="neutro"] .letra {
+    transform: translateY(calc(var(--bajo, 0) * -1em));
+}
+
+.frase[data-tono="cantadito"] .letra--final {
+    color: var(--alerta);
+}
+
+.frase .letra.suena {
+    color: var(--acento-texto);
+}
+
+.frase[data-tono="cantadito"] .letra--final.suena {
+    color: var(--texto);
+}
+
+.frase__final {
+    position: absolute;
+    inset: 0 auto 0 var(--final, 72%);
+    width: var(--final-ancho, 22%);
+    background: color-mix(in srgb, var(--alerta) 20%, transparent);
+    transform-origin: bottom;
+    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.frase[data-tono="neutro"] .frase__final {
+    transform: scaleY(0);
+}
+
+/* ───────── Diseños ───────── */
+
+.disenos {
+    overflow-x: clip;
+}
+
+.mazo {
+    position: relative;
+    width: min(100% - 2 * var(--margen), 74rem);
+    margin: 0 auto;
+    padding: 0 17% 5rem 0;
+    isolation: isolate;
+}
+
+.carta {
+    margin: 0;
+    transition:
+        transform 0.8s var(--resorte),
+        opacity 0.3s;
+}
+
+.carta:not(:first-child) {
+    position: absolute;
+    inset: 0 17% auto 0;
+}
+
+.carta img,
+.telefono {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 0.8rem;
+    border: 1px solid var(--linea);
+}
+
+/* --puesto: 0 es la carta de adelante; las demás se abren detrás como un mazo. */
+.carta {
+    transform-origin: 20% 120%;
+    transform: rotate(calc(var(--puesto, 0) * 1.5deg)) translate(calc(var(--puesto, 0) * 1.5%), 0);
+    z-index: calc(4 - var(--puesto, 0));
+}
+
+/* Orden inicial, para que sin JavaScript también quede adelante la primera. */
+.carta:nth-child(2) {
+    --puesto: 1;
+}
+.carta:nth-child(3) {
+    --puesto: 2;
+}
+.carta:nth-child(4) {
+    --puesto: 3;
+}
+
+.carta[data-puesto="0"] {
+    --puesto: 0;
+}
+.carta[data-puesto="1"] {
+    --puesto: 1;
+}
+.carta[data-puesto="2"] {
+    --puesto: 2;
+}
+.carta[data-puesto="3"] {
+    --puesto: 3;
+}
+
+.carta:first-child {
+    position: relative;
+}
+
+.telefono {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    z-index: 5;
+    width: 23%;
+    border: 0.4rem solid #05080f;
+    border-radius: clamp(1rem, 2.4vw, 2rem);
+    outline: 1px solid var(--linea);
+}
+
+.disenos .mandos {
+    justify-content: center;
+}
+
+/* ───────── Temas ───────── */
+
+.octava {
+    --blancas: 7;
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(14, 1fr);
+    height: clamp(20rem, 58svh, 32rem);
+    margin: 0 var(--margen);
+}
+
+.tecla {
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.7rem;
+    margin: 0 2px;
+    padding: 0 0.2rem 1rem;
+    border: 1px solid var(--linea);
+    border-radius: 0 0 0.9rem 0.9rem;
+    background: var(--fondo);
+    color: var(--texto);
+    transform-origin: top;
+    transition:
+        transform 0.5s var(--resorte),
+        box-shadow 0.2s;
+}
+
+.tecla b {
+    font-size: clamp(0.85rem, 1.5vw, 1.15rem);
+    font-weight: 650;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    white-space: nowrap;
+}
+
+.tecla i {
+    font-style: normal;
+    font-size: 0.85rem;
+    color: var(--tenue);
+}
+
+.tecla svg {
+    width: min(2.5rem, 80%);
+    order: -1;
+    fill: none;
+    stroke-width: 5;
+}
+
+.tecla svg path {
+    stroke: var(--acento);
+}
+
+.tecla svg path + path {
+    stroke: var(--cerca);
+    stroke-width: 3;
+}
+
+.tecla--negra {
+    z-index: 1;
+    height: 61%;
+    margin: 0 14%;
+}
+
+.tecla--0 {
+    grid-column: 1 / span 2;
+}
+.tecla--1 {
+    grid-column: 2 / span 2;
+}
+.tecla--2 {
+    grid-column: 3 / span 2;
+}
+.tecla--3 {
+    grid-column: 4 / span 2;
+}
+.tecla--4 {
+    grid-column: 5 / span 2;
+}
+.tecla--5 {
+    grid-column: 7 / span 2;
+}
+.tecla--6 {
+    grid-column: 8 / span 2;
+}
+.tecla--7 {
+    grid-column: 9 / span 2;
+}
+.tecla--8 {
+    grid-column: 10 / span 2;
+}
+.tecla--9 {
+    grid-column: 11 / span 2;
+}
+.tecla--10 {
+    grid-column: 12 / span 2;
+}
+.tecla--11 {
+    grid-column: 13 / span 2;
+}
+
+.tecla:hover {
+    transform: scaleY(1.012);
+}
+
+.tecla:active,
+.tecla[aria-pressed="true"] {
+    transform: scaleY(1.03);
+}
+
+.tecla[aria-pressed="true"] {
+    box-shadow: inset 0 -0.45rem var(--acento);
+}
+
+/* Al cambiar de tema, el color nuevo se abre en círculo desde la tecla tocada. */
+::view-transition-old(root) {
+    animation: none;
+}
+
+::view-transition-new(root) {
+    animation: abrirse 0.75s cubic-bezier(0.3, 0, 0.2, 1);
+}
+
+@keyframes abrirse {
+    from {
+        clip-path: circle(0 at var(--desde-x, 50%) var(--desde-y, 50%));
+    }
+    to {
+        clip-path: circle(150vmax at var(--desde-x, 50%) var(--desde-y, 50%));
+    }
+}
+
+/* ───────── Descargas ───────── */
+
+.descargas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 1.25rem;
+    padding: 0 var(--margen);
+}
+
+.descargas article {
+    display: grid;
+    gap: 1.1rem;
+    align-content: start;
+    justify-items: start;
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+    border-radius: 1.2rem;
+    background: var(--panel);
+}
+
+.descargas details {
+    width: 100%;
+    color: var(--tenue);
+}
+
+.descargas summary {
+    cursor: pointer;
+    color: var(--texto);
+}
+
+.descargas details p {
+    padding-top: 0.5rem;
+}
+
+.descargas code {
+    display: block;
+    padding-top: 0.5rem;
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+}
+
+.nota {
+    padding: 1.5rem var(--margen) 0;
+    color: var(--tenue);
+}
+
+.pie {
+    display: grid;
+    gap: 0.5rem;
+    padding: 1rem var(--margen) 4rem;
+    font-size: 0.95rem;
+    color: var(--tenue);
+}
+
+.perdida .portada {
+    min-height: 100svh;
+}
+
+/* ───────── Pantallas angostas ───────── */
+
+@media (max-width: 760px) {
+    .barra__enlaces,
+    .sonido span {
+        display: none;
+    }
+
+    .sonido {
+        margin-left: auto;
+    }
+
+    /* El medidor se sale por los lados para que la zona central siga siendo grande. */
+    .portada {
+        --ancho: 158vw;
+        padding-top: 1rem;
+    }
+
+    .medidor {
+        justify-self: center;
+        margin: 0 -29vw;
+    }
+
+    .dicho {
+        padding-top: calc(var(--ancho) * 0.2 + 0.5rem);
+    }
+
+    .botones {
+        width: 100%;
+    }
+
+    .botones .boton {
+        flex: 1 1 100%;
+        text-align: center;
+    }
+
+    .cuerda {
+        height: 5.5rem;
+    }
+
+    .mazo {
+        padding: 0 0 38%;
+    }
+
+    .carta:not(:first-child) {
+        inset: 0 0 auto;
+    }
+
+    .telefono {
+        width: 34%;
+    }
+
+    .octava {
+        margin: 0 0.5rem;
+    }
+
+    .tecla--negra {
+        margin: 0 6%;
+    }
+
+    .mandos p {
+        flex-basis: 100%;
+    }
+}
+
+/* Sin JavaScript se quitan los juegos, que no responderían; los textos, capturas y descargas quedan. */
+@media (scripting: none) {
+    .rollo,
+    .frase,
+    .octava,
+    .mandos {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    ::before,
+    ::after,
+    ::view-transition-new(root) {
+        animation: none !important;
+        transition: none !important;
+    }
+}

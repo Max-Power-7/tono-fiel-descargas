@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="es" data-tema="nocheCeleste">
+    <head>
+        <meta charset="utf-8" />
+        <meta
+            http-equiv="Content-Security-Policy"
+            content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Tono Fiel · Mira la nota que cantas</title>
+        <meta
+            name="description"
+            content="Afinador en tiempo real para voz, piano e instrumentos. Muestra tu nota, cuánto te falta y la línea de lo que cantas. Gratis para Windows y Android, sin internet." />
+        <meta name="author" content="Jean Paul Luna Flores" />
+        <meta name="theme-color" content="#0a1220" />
+        <link rel="canonical" href="https://max-power-7.github.io/tono-fiel-descargas/" />
+        <link rel="icon" href="/tono-fiel-descargas/imagenes/icono.svg" type="image/svg+xml" />
+        <link rel="apple-touch-icon" href="/tono-fiel-descargas/imagenes/icono-180.png" />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Tono Fiel" />
+        <meta property="og:locale" content="es_LA" />
+        <meta property="og:url" content="https://max-power-7.github.io/tono-fiel-descargas/" />
+        <meta property="og:title" content="Tono Fiel · Mira la nota que cantas" />
+        <meta
+            property="og:description"
+            content="Afinador en tiempo real para voz, piano e instrumentos. Muestra tu nota, cuánto te falta y la línea de lo que cantas. Gratis para Windows y Android, sin internet." />
+        <meta property="og:image" content="https://max-power-7.github.io/tono-fiel-descargas/imagenes/og.jpg" />
+        <meta property="og:image:type" content="image/jpeg" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content="El medidor de Tono Fiel sobre la frase «Mira la nota que cantas»" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Tono Fiel · Mira la nota que cantas" />
+        <meta
+            name="twitter:description"
+            content="Afinador en tiempo real para voz, piano e instrumentos. Muestra tu nota, cuánto te falta y la línea de lo que cantas. Gratis para Windows y Android, sin internet." />
+        <meta name="twitter:image" content="https://max-power-7.github.io/tono-fiel-descargas/imagenes/og.jpg" />
+        <link rel="preload" href="/tono-fiel-descargas/fuentes/anybody.woff2" as="font" type="font/woff2" crossorigin />
+        <link rel="preload" href="/tono-fiel-descargas/fuentes/instrument-sans.woff2" as="font" type="font/woff2" crossorigin />
+        <link rel="stylesheet" href="/tono-fiel-descargas/temas.css?v=9ab0fb3c" />
+        <link rel="stylesheet" href="/tono-fiel-descargas/landing.css?v=9ab0fb3c" />
+        <script src="/tono-fiel-descargas/tema.js?v=9ab0fb3c"></script>
+        <script src="/tono-fiel-descargas/sonido.js?v=9ab0fb3c" defer></script>
+        <script src="/tono-fiel-descargas/landing.js?v=9ab0fb3c" defer></script>
+        <script src="/tono-fiel-descargas/vida.js?v=9ab0fb3c" defer></script>
+    </head>
+    <body>
+        <a class="saltar" href="#contenido">Ir al contenido</a>
+
+        <nav class="barra" aria-label="Principal">
+            <a class="marca" href="#inicio">
+                <svg viewBox="0 0 64 64" aria-hidden="true">
+                    <rect width="64" height="64" rx="14" fill="#0f1a2d" />
+                    <path d="M10 44A22 22 0 0 1 54 44" fill="none" stroke="#5cc8f5" stroke-width="7" />
+                    <path class="marca__aguja" d="M32 44V16" stroke="#f5b94a" stroke-width="4" />
+                    <circle cx="32" cy="44" r="5.5" fill="#f5b94a" />
+                </svg>
+                Tono Fiel
+            </a>
+            <div class="barra__enlaces">
+                <a href="#historial">Historial</a>
+                <a href="#locutores">Locutores</a>
+                <a href="#temas">Temas</a>
+            </div>
+            <button class="sonido" type="button" id="sonido" aria-pressed="true" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" />
+                    <path class="sonido__onda" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" />
+                    <path class="sonido__no" d="M15.5 9.5l5 5M20.5 9.5l-5 5" />
+                </svg>
+                <span>Sonido</span>
+            </button>
+            <a class="barra__descargar" href="#descargar">Descargar</a>
+        </nav>
+
+        <header class="portada" id="inicio">
+            <div class="medidor">
+                <svg viewBox="0 0 1200 420" id="medidor" aria-hidden="true">
+                    <g class="ondas">
+                        <circle class="onda onda--0" cx="600" cy="620" r="548" />
+                        <circle class="onda onda--1" cx="600" cy="620" r="548" />
+                        <circle class="onda onda--2" cx="600" cy="620" r="548" />
+                    </g>
+                    <g>
+                        <path class="zona zona--lejos" d="M125.4,346A548 548 0 0 1 370.8,122.2" />
+                        <path class="zona zona--cerca" d="M377.1,119.4A548 548 0 0 1 535.9,75.8" />
+                        <path class="zona zona--fiel" d="M542.7,75A548 548 0 0 1 657.3,75" />
+                        <path class="zona zona--cerca" d="M664.1,75.8A548 548 0 0 1 822.9,119.4" />
+                        <path class="zona zona--lejos" d="M829.2,122.2A548 548 0 0 1 1074.6,346" />
+                    </g>
+                    <g>
+                        <path class="marca-c marca-c--larga" d="M142.7 356L165.3 369" />
+                        <text class="marca-n" x="184.3" y="386" text-anchor="middle">−50</text>
+                        <path class="marca-c" d="M157.2 332.4L167.2 339" />
+                        <path class="marca-c" d="M172.8 309.6L182.5 316.7" />
+                        <path class="marca-c" d="M189.7 287.7L199 295.3" />
+                        <path class="marca-c marca-c--larga" d="M207.6 266.7L226.9 284.1" />
+                        <text class="marca-n" x="243.3" y="304.8" text-anchor="middle">−40</text>
+                        <path class="marca-c" d="M226.6 246.6L235.1 255.1" />
+                        <path class="marca-c" d="M246.7 227.6L254.7 236.5" />
+                        <path class="marca-c" d="M267.7 209.7L275.3 219" />
+                        <path class="marca-c marca-c--larga" d="M289.6 192.8L304.9 213.9" />
+                        <text class="marca-n" x="317.9" y="237.7" text-anchor="middle">−30</text>
+                        <path class="marca-c" d="M312.4 177.2L319 187.2" />
+                        <path class="marca-c" d="M336 162.7L342 173.1" />
+                        <path class="marca-c" d="M360.3 149.5L365.7 160.2" />
+                        <path class="marca-c marca-c--larga" d="M385.2 137.6L395.8 161.4" />
+                        <text class="marca-n" x="404.8" y="187.5" text-anchor="middle">−20</text>
+                        <path class="marca-c" d="M410.8 127.1L415.1 138.3" />
+                        <path class="marca-c" d="M436.8 117.8L440.5 129.3" />
+                        <path class="marca-c" d="M463.3 110L466.4 121.6" />
+                        <path class="marca-c marca-c--larga" d="M490.2 103.5L495.6 129" />
+                        <text class="marca-n" x="500.2" y="156.5" text-anchor="middle">−10</text>
+                        <path class="marca-c" d="M517.4 98.5L519.3 110.4" />
+                        <path class="marca-c" d="M544.8 94.9L546.1 106.8" />
+                        <path class="marca-c" d="M572.4 92.7L573 104.7" />
+                        <path class="marca-c marca-c--larga" d="M600 92L600 118" />
+                        <path class="marca-c" d="M627.6 92.7L627 104.7" />
+                        <path class="marca-c" d="M655.2 94.9L653.9 106.8" />
+                        <path class="marca-c" d="M682.6 98.5L680.7 110.4" />
+                        <path class="marca-c marca-c--larga" d="M709.8 103.5L704.4 129" />
+                        <text class="marca-n" x="699.8" y="156.5" text-anchor="middle">+10</text>
+                        <path class="marca-c" d="M736.7 110L733.6 121.6" />
+                        <path class="marca-c" d="M763.2 117.8L759.5 129.3" />
+                        <path class="marca-c" d="M789.2 127.1L784.9 138.3" />
+                        <path class="marca-c marca-c--larga" d="M814.8 137.6L804.2 161.4" />
+                        <text class="marca-n" x="795.2" y="187.5" text-anchor="middle">+20</text>
+                        <path class="marca-c" d="M839.7 149.5L834.3 160.2" />
+                        <path class="marca-c" d="M864 162.7L858 173.1" />
+                        <path class="marca-c" d="M887.6 177.2L881 187.2" />
+                        <path class="marca-c marca-c--larga" d="M910.4 192.8L895.1 213.9" />
+                        <text class="marca-n" x="882.1" y="237.7" text-anchor="middle">+30</text>
+                        <path class="marca-c" d="M932.3 209.7L924.7 219" />
+                        <path class="marca-c" d="M953.3 227.6L945.3 236.5" />
+                        <path class="marca-c" d="M973.4 246.6L964.9 255.1" />
+                        <path class="marca-c marca-c--larga" d="M992.4 266.7L973.1 284.1" />
+                        <text class="marca-n" x="956.7" y="304.8" text-anchor="middle">+40</text>
+                        <path class="marca-c" d="M1010.3 287.7L1001 295.3" />
+                        <path class="marca-c" d="M1027.2 309.6L1017.5 316.7" />
+                        <path class="marca-c" d="M1042.8 332.4L1032.8 339" />
+                        <path class="marca-c marca-c--larga" d="M1057.3 356L1034.7 369" />
+                        <text class="marca-n" x="1015.7" y="386" text-anchor="middle">+50</text>
+                    </g>
+                    <path class="medidor__zona" d="M125.4 346A548 548 0 0 1 1074.6 346" />
+                    <g class="aguja">
+                        <path d="M591 158L600 40L609 158Z" />
+                        <circle cx="600" cy="160" r="17" />
+                    </g>
+                </svg>
+                <input
+                    type="range"
+                    id="afinacion"
+                    min="-50"
+                    max="50"
+                    step="1"
+                    value="0"
+                    aria-label="Afinación de la página, en cents" />
+            </div>
+            <div class="dicho">
+                <p class="lectura" aria-hidden="true">
+                    <b id="nota">La<sub>4</sub></b>
+                    <span id="cents">0 ¢</span>
+                </p>
+                <h1 class="afinable" aria-label="Mira la nota que cantas">
+                    <span class="linea">Mira la nota</span> <span class="linea">que cantas</span>
+                </h1>
+                <p class="bajada">
+                    Tono Fiel escucha tu voz, tu piano o tu guitarra y te dice en qué nota estás y cuánto te falta.
+                    Gratis y sin internet.
+                </p>
+                <div class="botones">
+                    <a
+                        class="boton boton--lleno"
+                        href="https://github.com/Max-Power-7/tono-fiel-descargas/releases/download/v0.3.1/TonoFiel.exe">
+                        Descargar para Windows <small>0.3.1 · 10 MB · un solo .exe</small>
+                    </a>
+                    <a
+                        class="boton"
+                        href="https://github.com/Max-Power-7/tono-fiel-descargas/releases/download/android-v1.0.0/TonoFiel-1.0.0.apk">
+                        Descargar para Android <small>1.0.0 · 18 MB · Android 8 o posterior</small>
+                    </a>
+                </div>
+                <div class="pista">
+                    <p id="pista" role="status"></p>
+                    <button class="enlace" type="button" data-microfono hidden>Probar con mi voz</button>
+                </div>
+            </div>
+        </header>
+
+        <main id="contenido">
+            <button class="cuerda cuerda--6" type="button" data-midi="40" aria-label="Tocar la sexta cuerda, Mi">
+                <span>6.ª Mi</span>
+            </button>
+
+            <section class="historial" id="historial">
+                <div class="texto">
+                    <h2 class="afinable">Tu voz es una línea</h2>
+                    <p>
+                        Cada fila es un semitono. Ahí se ve el vibrato, si llegaste a la nota desde abajo y en qué
+                        momento se te cayó.
+                    </p>
+                </div>
+                <div class="rollo">
+                    <div class="rollo__teclas" role="group" aria-label="Notas para escuchar">
+                        <button type="button" data-midi="72">Do</button><button type="button" data-midi="71">Si</button
+                        ><button type="button" data-midi="70" class="negra">La♯</button
+                        ><button type="button" data-midi="69">La</button
+                        ><button type="button" data-midi="68" class="negra">Sol♯</button
+                        ><button type="button" data-midi="67">Sol</button
+                        ><button type="button" data-midi="66" class="negra">Fa♯</button
+                        ><button type="button" data-midi="65">Fa</button><button type="button" data-midi="64">Mi</button
+                        ><button type="button" data-midi="63" class="negra">Re♯</button
+                        ><button type="button" data-midi="62">Re</button
+                        ><button type="button" data-midi="61" class="negra">Do♯</button
+                        ><button type="button" data-midi="60">Do</button>
+                    </div>
+                    <canvas id="rollo" role="img" aria-label="Línea de una voz sobre filas de semitonos"></canvas>
+                    <p class="rollo__lectura" aria-hidden="true">
+                        <b id="rollo-nota"></b><span id="rollo-cents"></span>
+                    </p>
+                </div>
+                <div class="mandos">
+                    <button class="boton boton--lleno" type="button" id="reto" hidden>Dame una nota para imitar</button>
+                    <button class="boton" type="button" data-microfono hidden>Probar con mi voz</button>
+                    <p id="reto-estado" role="status">
+                        En la app, la línea se dibuja mientras cantas y puedes pausarla para revisarla.
+                    </p>
+                </div>
+            </section>
+
+            <button class="cuerda cuerda--5" type="button" data-midi="45" aria-label="Tocar la quinta cuerda, La">
+                <span>5.ª La</span>
+            </button>
+
+            <section class="locutores" id="locutores">
+                <div class="texto">
+                    <h2 class="afinable">Que la frase no termine cantando</h2>
+                    <p>
+                        Si buscas un acento neutro, el modo locutor marca en rojo cada final que sube: el famoso
+                        «cantadito». También cuenta cuántos se te escaparon.
+                    </p>
+                </div>
+                <p class="frase" id="frase" data-tono="cantadito" aria-label="Mañana llega más temprano">
+                    <span class="frase__letras" aria-hidden="true">Mañana llega más temprano</span>
+                    <span class="frase__final" aria-hidden="true"></span>
+                </p>
+                <div class="mandos" role="group" aria-label="Final de la frase">
+                    <button class="boton" type="button" data-tono="cantadito" aria-pressed="true">Con cantadito</button>
+                    <button class="boton" type="button" data-tono="neutro" aria-pressed="false">Neutra</button>
+                    <p id="frase-estado" role="status">El final sube 3,1 semitonos.</p>
+                </div>
+            </section>
+
+            <button class="cuerda cuerda--4" type="button" data-midi="50" aria-label="Tocar la cuarta cuerda, Re">
+                <span>4.ª Re</span>
+            </button>
+
+            <section class="disenos" id="disenos">
+                <div class="texto">
+                    <h2 class="afinable">Todo a la vista, o solo la nota</h2>
+                    <p>Cuatro diseños listos, y los que tú armes. En la PC y en el teléfono.</p>
+                </div>
+                <div class="mazo" data-activo="0">
+                    <figure class="carta" data-carta="0">
+                        <img
+                            src="/tono-fiel-descargas/imagenes/completo.webp"
+                            width="1200"
+                            height="768"
+                            alt="Tono Fiel en Windows con el medidor, el historial, el piano de 88 teclas y los ajustes"
+                            loading="lazy" />
+                    </figure>
+                    <figure class="carta" data-carta="1">
+                        <img
+                            src="/tono-fiel-descargas/imagenes/cantante.webp"
+                            width="1200"
+                            height="768"
+                            alt="Diseño Cantante: medidor, historial amplio y nota objetivo"
+                            loading="lazy" />
+                    </figure>
+                    <figure class="carta" data-carta="2">
+                        <img
+                            src="/tono-fiel-descargas/imagenes/locutor.webp"
+                            width="1200"
+                            height="768"
+                            alt="Diseño Locutor: los finales de frase que suben aparecen en rojo"
+                            loading="lazy" />
+                    </figure>
+                    <figure class="carta" data-carta="3">
+                        <img
+                            src="/tono-fiel-descargas/imagenes/minimalista.webp"
+                            width="1200"
+                            height="768"
+                            alt="Diseño Minimalista: solo el medidor y la nota"
+                            loading="lazy" />
+                    </figure>
+                    <img
+                        class="telefono"
+                        src="/tono-fiel-descargas/imagenes/telefono.webp"
+                        width="540"
+                        height="1136"
+                        alt="Tono Fiel en Android con el medidor, el historial y el piano táctil"
+                        loading="lazy" />
+                </div>
+                <div class="mandos" role="group" aria-label="Diseños">
+                    <button class="boton" type="button" data-diseno="0" aria-pressed="true">Completo</button>
+                    <button class="boton" type="button" data-diseno="1" aria-pressed="false">Cantante</button>
+                    <button class="boton" type="button" data-diseno="2" aria-pressed="false">Locutor</button>
+                    <button class="boton" type="button" data-diseno="3" aria-pressed="false">Minimalista</button>
+                </div>
+            </section>
+
+            <button class="cuerda cuerda--3" type="button" data-midi="55" aria-label="Tocar la tercera cuerda, Sol">
+                <span>3.ª Sol</span>
+            </button>
+
+            <section class="temas" id="temas">
+                <div class="texto">
+                    <h2 class="afinable">Once temas en una octava</h2>
+                    <p>
+                        Toca una tecla y la página cambia de colores. En la app el teclado tiene 88, con sonido de piano
+                        de cola grabado.
+                    </p>
+                </div>
+                <div class="octava" role="group" aria-label="Temas">
+                    <button
+                        type="button"
+                        class="tecla tecla--0"
+                        data-tema="nocheCeleste"
+                        data-poner="nocheCeleste"
+                        data-midi="60"
+                        aria-pressed="false">
+                        <svg viewBox="0 0 40 24" aria-hidden="true">
+                            <path d="M4 21A16 16 0 0 1 36 21" />
+                            <path d="M20 21L26 8" /></svg
+                        ><b>Noche celeste</b><i>Do</i></button
+                    ><button
+                        type="button"
+                        class="tecla tecla--negra tecla--1"
+                        data-tema="medianoche"
+                        data-poner="medianoche"
+                        data-midi="61"
+                        aria-pressed="false">
+                        <svg viewBox="0 0 40 24" aria-hidden="true">
+                            <path d="M4 21A16 16 0 0 1 36 21" />
+                            <path d="M20 21L26 8" /></svg
+                        ><b>Medianoche</b><i>Do♯</i></button
+                    ><button
+                        type="button"
+                        class="tecla tecla--2"
+                        data-tema="diaCeleste"
+                        data-poner="diaCeleste"
+                        data-midi="62"
+                        aria-pressed="false">
+                        <svg viewBox="0 0 40 24" aria-hidden="true">
+                            <path d="M4 21A16 16 0 0 1 36 21" />
+                            <path d="M20 21L26 8" /></svg
+                        ><b>Día celeste</b><i>Re</i></button
+                    ><button
+                        type="button"
+                        class="tecla tecla--negra tecla--3"
+                        data-tema="oceano"
+                        data-poner="oceano"
+                        data-midi="63"
+                        aria-pressed="false">
+                        <svg viewBox="0 0 40 24" aria-hidden="true">
+                            <path d="M4 21A16 16 0 0 1 36 21" />
+                            <path d="M20 21L26 8" /></svg
+                        ><b>Océano profundo</b><i>Re♯</i></button
+                    ><button
+                        type="button"
+                        class="tecla tecla--4"
+                        data-tema="papel"
+                        data-poner="papel"
+                        data-midi="64"
+                        aria-pressed="false">
+                        <svg viewBox="0 0 40 24" aria-hidden="true">
+                            <path d="M4 21A16 16 0 0 1 36 21" />
+                            <path d="M20 21L26 8" /></svg
+                        ><b>Papel</b><i>Mi</i></button
+                    ><button
+                        type="button"
+                        class="tecla tecla--5"
+                        data-tema="ambar"
+                        data-poner="ambar"
+                        data-midi="65"
+                        aria-pressed="false">
+                        <svg viewBox="0 0 40 24" aria-hidden="true">
+                            <path d="M4 21A16 16 0 0 1 36 21" />
+                            <path d="M20 21L26 8" /></svg
+                        ><b>Ámbar analógico</b><i>Fa</i></button
+                    ><button
+                        type="button"
+                        class="tecla tecla--negra tecla--6"
+                        data-tema="grafito"
+                        data-poner="grafito"
+                        data-midi="66"
+                        aria-pressed="false">
+                        <svg viewBox="0 0 40 24" aria-hidden="true">
+                            <path d="M4 21A16 16 0 0 1 36 21" />
+                            <path d="M20 21L26 8" /></svg
+                        ><b>Estudio grafito</b><i>Fa♯</i></button
+                    ><button
+                        type="button"
+                        class="tecla tecla--7"
+                        data-tema="hielo"
+                        data-poner="hielo"
+                        data-midi="67"
+                        aria-pressed="false">
+                        <svg viewBox="0 0 40 24" aria-hidden="true">
+                            <path d="M4 21A16 16 0 0 1 36 21" />
+                            <path d="M20 21L26 8" /></svg
+                        ><b>Hielo</b><i>Sol</i></button
+                    ><button
+                        type="button"
+                        class="tecla tecla--negra tecla--8"
+                        data-tema="escenario"
+                        data-poner="escenario"
+                        data-midi="68"
+                        aria-pressed="false">
+                        <svg viewBox="0 0 40 24" aria-hidden="true">
+                            <path d="M4 21A16 16 0 0 1 36 21" />
+                            <path d="M20 21L26 8" /></svg
+                        ><b>Escenario</b><i>Sol♯</i></button
+                    ><button
+                        type="button"
+                        class="tecla tecla--9"
+                        data-tema="atardecer"
+                        data-poner="atardecer"
+                        data-midi="69"
+                        aria-pressed="false">
+                        <svg viewBox="0 0 40 24" aria-hidden="true">
+                            <path d="M4 21A16 16 0 0 1 36 21" />
+                            <path d="M20 21L26 8" /></svg
+                        ><b>Atardecer</b><i>La</i></button
+                    ><button
+                        type="button"
+                        class="tecla tecla--negra tecla--10"
+                        data-tema="altoContraste"
+                        data-poner="altoContraste"
+                        data-midi="70"
+                        aria-pressed="false">
+                        <svg viewBox="0 0 40 24" aria-hidden="true">
+                            <path d="M4 21A16 16 0 0 1 36 21" />
+                            <path d="M20 21L26 8" /></svg
+                        ><b>Alto contraste</b><i>La♯</i></button
+                    ><button
+                        type="button"
+                        class="tecla tecla--11"
+                        data-tema="azar"
+                        data-poner="azar"
+                        data-midi="71"
+                        aria-pressed="false">
+                        <svg viewBox="0 0 40 24" aria-hidden="true">
+                            <path d="M4 21A16 16 0 0 1 36 21" />
+                            <path d="M20 21L26 8" /></svg
+                        ><b>Al azar</b><i>Si</i>
+                    </button>
+                </div>
+            </section>
+
+            <button class="cuerda cuerda--2" type="button" data-midi="59" aria-label="Tocar la segunda cuerda, Si">
+                <span>2.ª Si</span>
+            </button>
+
+            <section class="descargar" id="descargar">
+                <div class="texto">
+                    <h2 class="afinable">Tu voz no sale de tu equipo</h2>
+                    <p>
+                        Sin cuenta, sin anuncios y sin internet. En Android, el único permiso que pide es el micrófono.
+                    </p>
+                </div>
+                <div class="descargas">
+                    <article>
+                        <h3>Windows</h3>
+                        <p>Windows 10 u 11 de 64 bits. Es un solo archivo: se abre y listo, no se instala.</p>
+                        <a
+                            class="boton boton--lleno"
+                            href="https://github.com/Max-Power-7/tono-fiel-descargas/releases/download/v0.3.1/TonoFiel.exe">
+                            Descargar para Windows <small>0.3.1 · 10 MB</small>
+                        </a>
+                        <details>
+                            <summary>Si Windows muestra un aviso azul</summary>
+                            <p>
+                                El programa no lleva firma digital de pago. Pulsa «Más información» y luego «Ejecutar de
+                                todas formas».
+                            </p>
+                        </details>
+                        <details>
+                            <summary>Huella SHA-256</summary>
+                            <code>b6b17eac3cc49cc7ac915c88ff16fcab0ab9dcdce64e7bdca01aa6c86a986359</code>
+                        </details>
+                    </article>
+                    <article>
+                        <h3>Android</h3>
+                        <p>Android 8 o posterior. El piano es táctil y también funciona con el teléfono acostado.</p>
+                        <a
+                            class="boton boton--lleno"
+                            href="https://github.com/Max-Power-7/tono-fiel-descargas/releases/download/android-v1.0.0/TonoFiel-1.0.0.apk">
+                            Descargar para Android <small>1.0.0 · 18 MB</small>
+                        </a>
+                        <details>
+                            <summary>Cómo instalar el APK</summary>
+                            <p>
+                                Ábrelo desde las descargas del teléfono y permite instalar desde esa app cuando Android
+                                lo pregunte.
+                            </p>
+                        </details>
+                        <details>
+                            <summary>Huella SHA-256</summary>
+                            <code>5ddbbe610804beae3e87e63333b6a07a2e563e535e669479378a656b1928b94c</code>
+                        </details>
+                    </article>
+                </div>
+                <p class="nota">
+                    Son versiones tempranas. Si algo no mide bien con tu voz o tu instrumento,
+                    <a href="https://github.com/Max-Power-7/tono-fiel-descargas/issues">cuéntalo aquí</a>.
+                </p>
+            </section>
+
+            <button class="cuerda cuerda--1" type="button" data-midi="64" aria-label="Tocar la primera cuerda, Mi">
+                <span>1.ª Mi</span>
+            </button>
+        </main>
+
+        <footer class="pie">
+            <p>
+                Idea y desarrollo: <a href="https://portafolio-jean-paul.onrender.com/">Jean Paul Luna Flores</a>. Hecho
+                con Claude Code · Claude Opus 5.5 y Claude Opus 5.6 (Anthropic).
+            </p>
+            <p>
+                Piano: Salamander Grand Piano V2, de Alexander Holm (CC-BY 3.0), versión reducida de Tone.js. Los
+                sonidos de esta página se generan por código.
+            </p>
+            <p><a href="https://github.com/Max-Power-7/tono-fiel-descargas/releases">Todas las versiones</a></p>
+        </footer>
+    </body>
+</html>
