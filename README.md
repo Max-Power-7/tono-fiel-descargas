@@ -1,32 +1,26 @@
 # Tono Fiel · Descargas
 
-Afinador cromático para Windows, pensado para cantantes que vocalizan y para locutores y actores de voz: detecta en tiempo real la nota de la voz o de un instrumento, muestra cuántos cents la separan de la nota afinada y dibuja la línea de lo que cantas.
+Afinador en tiempo real para **voz, piano e instrumentos**, para Windows y Android. Muestra la nota, cuántos cents te separan de ella y la línea de lo que cantas. Gratis, sin cuenta y sin internet.
 
-**Descarga directa de la última versión:** https://github.com/Max-Power-7/tono-fiel-descargas/releases/latest/download/TonoFiel.exe
+**Página, con un afinador para probar en el navegador:** https://max-power-7.github.io/tono-fiel-descargas/
+
+| | Descarga | Requisitos |
+| --- | --- | --- |
+| Windows | [TonoFiel.exe](https://github.com/Max-Power-7/tono-fiel-descargas/releases/latest/download/TonoFiel.exe) | Windows 10 u 11 de 64 bits; un solo archivo, no se instala |
+| Android | [TonoFiel-1.0.0.apk](https://github.com/Max-Power-7/tono-fiel-descargas/releases/download/android-v1.0.0/TonoFiel-1.0.0.apk) | Android 8 o posterior |
 
 ![Tono Fiel](capturas/completo.png)
 
-Este repositorio solo contiene las descargas (en [Releases](https://github.com/Max-Power-7/tono-fiel-descargas/releases)); el código se mantiene en otro repositorio.
+Este repositorio solo contiene la página (en `docs/`) y las descargas (en [Releases](https://github.com/Max-Power-7/tono-fiel-descargas/releases)); el código se mantiene en otro repositorio.
 
-## Qué hace
+## Al instalar
 
-- **Afinador** con nota grande (Do Re Mi o C D E), frecuencia en Hz y aguja de −50 a +50 cents.
-- **Historial** del tono sobre filas de semitonos: se ven el vibrato, los ataques desde abajo y las notas que se caen.
-- **Teclado de 88 teclas** con sonido de piano real, que se toca con el ratón o con el teclado de la computadora, y **nota objetivo** para imitarla cantando.
-- **Modo locutor**: marca los finales de frase que suben (el «cantadito») para trabajar el acento neutro.
-- **Diseños** para cantante, locutor o minimalista, y 11 temas.
-- **Demostraciones** de voz cantada y hablada para probarlo sin micrófono.
+- **Windows:** como el programa no lleva firma digital de pago, puede aparecer el aviso azul «Windows protegió su PC»: pulsa «Más información» y luego «Ejecutar de todas formas».
+- **Android:** abre el APK desde las descargas del teléfono y permite instalar desde esa app cuando lo pregunte. El único permiso que pide Tono Fiel es el micrófono.
+- Cada versión indica en sus notas la huella SHA-256 del archivo.
 
-## Cómo usarlo
-
-1. Descarga `TonoFiel.exe`. Es un único archivo para Windows 10 u 11 de 64 bits: no se instala.
-2. Ábrelo. Como no está firmado, Windows puede mostrar el aviso azul «Windows protegió su PC»: pulsa «Más información» y luego «Ejecutar de todas formas».
-3. Cada versión indica en sus notas la huella SHA-256 del archivo, para comprobar que no se modificó.
-
-Todavía no está probado a fondo con voz, habla y piano reales: es una versión temprana.
+Son versiones tempranas: si algo no mide bien con tu voz o tu instrumento, [cuéntalo aquí](https://github.com/Max-Power-7/tono-fiel-descargas/issues).
 
 ## Créditos
 
-Idea y desarrollo: **Jean Paul Luna Flores**. Hecho en Rust con ayuda de Claude Code. El piano usa muestras del Salamander Grand Piano, de Alexander Holm (CC-BY 3.0).
-
-Forma parte de **Pol Otaku**, mi revista personal: https://pol-otaku.onrender.com/recursos/
+Idea y desarrollo: [Jean Paul Luna Flores](https://portafolio-jean-paul.onrender.com/). Hecho con Claude Code · Claude Opus 5.5 y Claude Opus 5.6 (Anthropic). El piano usa muestras del Salamander Grand Piano V2, de Alexander Holm (CC-BY 3.0), en la versión reducida de Tone.js.
