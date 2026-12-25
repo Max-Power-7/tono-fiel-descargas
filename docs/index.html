@@ -9,7 +9,7 @@
         <title>Tono Fiel · Mira la nota que cantas</title>
         <meta
             name="description"
-            content="Afinador en tiempo real para voz, piano e instrumentos. Muestra tu nota, cuánto te falta y la línea de lo que cantas. Gratis para Windows y Android, sin internet." />
+            content="Afinador en tiempo real para voz, piano e instrumentos. Muestra tu nota y cuánto te falta, y trae ejercicios de canto que se tocan solos dentro de tu rango. Gratis para Windows y Android, sin internet." />
         <meta name="author" content="Jean Paul Luna Flores" />
         <meta name="theme-color" content="#0a1220" />
         <link rel="canonical" href="https://max-power-7.github.io/tono-fiel-descargas/" />
@@ -22,7 +22,7 @@
         <meta property="og:title" content="Tono Fiel · Mira la nota que cantas" />
         <meta
             property="og:description"
-            content="Afinador en tiempo real para voz, piano e instrumentos. Muestra tu nota, cuánto te falta y la línea de lo que cantas. Gratis para Windows y Android, sin internet." />
+            content="Afinador en tiempo real para voz, piano e instrumentos. Muestra tu nota y cuánto te falta, y trae ejercicios de canto que se tocan solos dentro de tu rango. Gratis para Windows y Android, sin internet." />
         <meta property="og:image" content="https://max-power-7.github.io/tono-fiel-descargas/imagenes/og.jpg" />
         <meta property="og:image:type" content="image/jpeg" />
         <meta property="og:image:width" content="1200" />
@@ -32,16 +32,16 @@
         <meta name="twitter:title" content="Tono Fiel · Mira la nota que cantas" />
         <meta
             name="twitter:description"
-            content="Afinador en tiempo real para voz, piano e instrumentos. Muestra tu nota, cuánto te falta y la línea de lo que cantas. Gratis para Windows y Android, sin internet." />
+            content="Afinador en tiempo real para voz, piano e instrumentos. Muestra tu nota y cuánto te falta, y trae ejercicios de canto que se tocan solos dentro de tu rango. Gratis para Windows y Android, sin internet." />
         <meta name="twitter:image" content="https://max-power-7.github.io/tono-fiel-descargas/imagenes/og.jpg" />
         <link rel="preload" href="/tono-fiel-descargas/fuentes/anybody.woff2" as="font" type="font/woff2" crossorigin />
         <link rel="preload" href="/tono-fiel-descargas/fuentes/instrument-sans.woff2" as="font" type="font/woff2" crossorigin />
-        <link rel="stylesheet" href="/tono-fiel-descargas/temas.css?v=9ab0fb3c" />
-        <link rel="stylesheet" href="/tono-fiel-descargas/landing.css?v=9ab0fb3c" />
-        <script src="/tono-fiel-descargas/tema.js?v=9ab0fb3c"></script>
-        <script src="/tono-fiel-descargas/sonido.js?v=9ab0fb3c" defer></script>
-        <script src="/tono-fiel-descargas/landing.js?v=9ab0fb3c" defer></script>
-        <script src="/tono-fiel-descargas/vida.js?v=9ab0fb3c" defer></script>
+        <link rel="stylesheet" href="/tono-fiel-descargas/temas.css?v=3843dc44" />
+        <link rel="stylesheet" href="/tono-fiel-descargas/landing.css?v=3843dc44" />
+        <script src="/tono-fiel-descargas/tema.js?v=3843dc44"></script>
+        <script src="/tono-fiel-descargas/sonido.js?v=3843dc44" defer></script>
+        <script src="/tono-fiel-descargas/landing.js?v=3843dc44" defer></script>
+        <script src="/tono-fiel-descargas/vida.js?v=3843dc44" defer></script>
     </head>
     <body>
         <a class="saltar" href="#contenido">Ir al contenido</a>
@@ -58,6 +58,7 @@
             </a>
             <div class="barra__enlaces">
                 <a href="#historial">Historial</a>
+                <a href="#ejercicios">Ejercicios</a>
                 <a href="#locutores">Locutores</a>
                 <a href="#temas">Temas</a>
             </div>
@@ -170,13 +171,13 @@
                 <div class="botones">
                     <a
                         class="boton boton--lleno"
-                        href="https://github.com/Max-Power-7/tono-fiel-descargas/releases/download/v0.3.1/TonoFiel.exe">
-                        Descargar para Windows <small>0.3.1 · 10 MB · un solo .exe</small>
+                        href="https://github.com/Max-Power-7/tono-fiel-descargas/releases/download/v0.4.0/TonoFiel.exe">
+                        Descargar para Windows <small>0.4.0 · 10 MB · un solo .exe</small>
                     </a>
                     <a
                         class="boton"
-                        href="https://github.com/Max-Power-7/tono-fiel-descargas/releases/download/android-v1.0.0/TonoFiel-1.0.0.apk">
-                        Descargar para Android <small>1.0.0 · 18 MB · Android 8 o posterior</small>
+                        href="https://github.com/Max-Power-7/tono-fiel-descargas/releases/download/android-v1.1.0/TonoFiel-1.1.0.apk">
+                        Descargar para Android <small>1.1.0 · 19 MB · Android 8 o posterior</small>
                     </a>
                 </div>
                 <div class="pista">
@@ -227,6 +228,50 @@
                 </div>
             </section>
 
+            <section class="ejercicios" id="ejercicios">
+                <div class="texto">
+                    <h2 class="afinable">El piano sube hasta donde tú llegas</h2>
+                    <p>
+                        Elige tu tipo de voz o mide tu rango cantando. El piano toca el patrón, medio tono más arriba
+                        cada vez, y da la vuelta antes de pasarse. Tú cantas y la app pinta cada nota según cómo salió.
+                    </p>
+                </div>
+                <div class="escalera" id="escalera" aria-hidden="true">
+                    <p class="escalera__limite escalera__limite--alto"></p>
+                    <p class="escalera__limite escalera__limite--bajo"></p>
+                    <div class="escalera__notas"></div>
+                </div>
+                <div class="mandos">
+                    <button class="boton boton--lleno" type="button" id="vocalizar" hidden>Escuchar</button>
+                    <div class="grupo" role="group" aria-label="Ejercicio">
+                        <button class="boton" type="button" data-patron="0 2 4 2 0" aria-pressed="false">
+                            3 notas
+                        </button>
+                        <button class="boton" type="button" data-patron="0 2 4 5 7 5 4 2 0" aria-pressed="true">
+                            5 notas
+                        </button>
+                        <button class="boton" type="button" data-patron="0 4 7 12 7 4 0" aria-pressed="false">
+                            Arpegio
+                        </button>
+                    </div>
+                    <label class="voz">
+                        Voz
+                        <select id="voz">
+                            <option value="40 64">Bajo</option>
+                            <option value="45 69" selected>Barítono</option>
+                            <option value="48 72">Tenor</option>
+                            <option value="53 77">Contralto</option>
+                            <option value="57 81">Mezzosoprano</option>
+                            <option value="60 84">Soprano</option>
+                        </select>
+                    </label>
+                    <p id="vocalizar-estado" role="status">
+                        En la app hay 21 ejercicios, rutinas y un editor para armar los tuyos. Tu progreso queda en tu
+                        equipo.
+                    </p>
+                </div>
+            </section>
+
             <button class="cuerda cuerda--5" type="button" data-midi="45" aria-label="Tocar la quinta cuerda, La">
                 <span>5.ª La</span>
             </button>
@@ -273,7 +318,7 @@
                             src="/tono-fiel-descargas/imagenes/cantante.webp"
                             width="1200"
                             height="768"
-                            alt="Diseño Cantante: medidor, historial amplio y nota objetivo"
+                            alt="Diseño Cantante: ejercicios de canto, con la guía de notas y la voz dibujada encima"
                             loading="lazy" />
                     </figure>
                     <figure class="carta" data-carta="2">
@@ -297,7 +342,7 @@
                         src="/tono-fiel-descargas/imagenes/telefono.webp"
                         width="540"
                         height="1136"
-                        alt="Tono Fiel en Android con el medidor, el historial y el piano táctil"
+                        alt="Tono Fiel en Android durante un ejercicio de canto"
                         loading="lazy" />
                 </div>
                 <div class="mandos" role="group" aria-label="Diseños">
@@ -474,8 +519,8 @@
                         <p>Windows 10 u 11 de 64 bits. Es un solo archivo: se abre y listo, no se instala.</p>
                         <a
                             class="boton boton--lleno"
-                            href="https://github.com/Max-Power-7/tono-fiel-descargas/releases/download/v0.3.1/TonoFiel.exe">
-                            Descargar para Windows <small>0.3.1 · 10 MB</small>
+                            href="https://github.com/Max-Power-7/tono-fiel-descargas/releases/download/v0.4.0/TonoFiel.exe">
+                            Descargar para Windows <small>0.4.0 · 10 MB</small>
                         </a>
                         <details>
                             <summary>Si Windows muestra un aviso azul</summary>
@@ -486,7 +531,7 @@
                         </details>
                         <details>
                             <summary>Huella SHA-256</summary>
-                            <code>b6b17eac3cc49cc7ac915c88ff16fcab0ab9dcdce64e7bdca01aa6c86a986359</code>
+                            <code>f32c7ce5c10363418b5b56f96948c8c323bf9d4eb8cbc8775dceb80b0d32f64a</code>
                         </details>
                     </article>
                     <article>
@@ -494,8 +539,8 @@
                         <p>Android 8 o posterior. El piano es táctil y también funciona con el teléfono acostado.</p>
                         <a
                             class="boton boton--lleno"
-                            href="https://github.com/Max-Power-7/tono-fiel-descargas/releases/download/android-v1.0.0/TonoFiel-1.0.0.apk">
-                            Descargar para Android <small>1.0.0 · 18 MB</small>
+                            href="https://github.com/Max-Power-7/tono-fiel-descargas/releases/download/android-v1.1.0/TonoFiel-1.1.0.apk">
+                            Descargar para Android <small>1.1.0 · 19 MB</small>
                         </a>
                         <details>
                             <summary>Cómo instalar el APK</summary>
@@ -506,7 +551,7 @@
                         </details>
                         <details>
                             <summary>Huella SHA-256</summary>
-                            <code>5ddbbe610804beae3e87e63333b6a07a2e563e535e669479378a656b1928b94c</code>
+                            <code>60adef217aba6f400f4e90ccbcb490c2e66d67110096fcf5a60a07dd4856edca</code>
                         </details>
                     </article>
                 </div>

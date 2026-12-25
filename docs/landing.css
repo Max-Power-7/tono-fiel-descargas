@@ -800,6 +800,83 @@ section {
     display: none;
 }
 
+/* ───────── Ejercicios ───────── */
+
+/* --tono: altura de la tónica dentro del rango de la voz, de 0 a 1; cada barra suma su propia altura (--y). */
+.escalera {
+    --barra: 1.1rem;
+    position: relative;
+    height: clamp(20rem, 56svh, 32rem);
+    background: var(--panel);
+    overflow: clip;
+}
+
+.escalera__limite {
+    position: absolute;
+    inset: auto 0;
+    padding: 0.35rem var(--margen);
+    color: var(--tenue);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.escalera__limite--alto {
+    top: 0;
+    height: 3rem;
+    border-bottom: 2px dashed var(--linea);
+}
+
+.escalera__limite--bajo {
+    bottom: 0;
+    height: 3rem;
+    padding-top: 0.9rem;
+    border-top: 2px dashed var(--linea);
+}
+
+.escalera__notas {
+    position: absolute;
+    inset: 3.4rem var(--margen);
+}
+
+.escalera__notas i {
+    position: absolute;
+    left: calc(var(--x) * 100%);
+    bottom: calc((100% - var(--barra)) * (var(--tono, 0) + var(--y)));
+    width: calc(var(--ancho) * 100% - 0.4rem);
+    height: var(--barra);
+    border-radius: 0.35rem;
+    background: color-mix(in srgb, var(--acento) 45%, var(--panel));
+    transition: bottom 0.45s var(--resorte);
+}
+
+.escalera__notas .suena {
+    background: var(--acento);
+    box-shadow: 0 0 0 0.3rem color-mix(in srgb, var(--acento) 30%, transparent);
+}
+
+.grupo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.voz {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-weight: 600;
+}
+
+.voz select {
+    min-height: 2.9rem;
+    padding: 0 0.8rem;
+    border: 1px solid var(--linea);
+    border-radius: 0.7rem;
+    background: var(--superficie);
+    color: var(--texto);
+    font: inherit;
+}
+
 /* ───────── Locutores ───────── */
 
 .frase {

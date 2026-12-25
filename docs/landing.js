@@ -458,6 +458,113 @@ const Historial = (() => {
     return { leerTinta, repintar: () => dibujar(anterior) };
 })();
 
+/* ───────── Ejercicios ───────── */
+
+/**
+ * La escalera: un patrón que sube de a medio tono hasta el tope de la voz elegida y vuelve, como en la app.
+ * Los tonos son los mismos que calcularía el programa sin margen de comodidad.
+ */
+(() => {
+    const TIEMPO = 230;
+    const escalera = buscar("#escalera");
+    const caja = buscar(".escalera__notas");
+    const [alto, bajo] = buscarTodos(".escalera__limite", escalera);
+    const boton = buscar("#vocalizar");
+    const voz = buscar("#voz");
+    const estado = buscar("#vocalizar-estado");
+    const botones = buscarTodos("[data-patron]");
+    let patron = [];
+    let [min, max] = [45, 69];
+    let reloj = 0;
+
+    const nombre = (midi) => `${leerNota(midi).nombre}${leerNota(midi).octava}`;
+
+    /** Lleva las notas a la altura de una tónica; el movimiento lo hace el CSS. */
+    function subirA(tonica) {
+        escalera.style.setProperty("--tono", (tonica - min) / (max - min));
+    }
+
+    /** Arma las barras del patrón y los límites de la voz. */
+    function armar() {
+        patron = botones
+            .find((b) => b.getAttribute("aria-pressed") === "true")
+            .dataset.patron.split(" ")
+            .map(Number);
+        [min, max] = voz.value.split(" ").map(Number);
+        alto.textContent = nombre(max);
+        bajo.textContent = nombre(min);
+        caja.replaceChildren(
+            ...patron.map((semitonos, i) => {
+                const barra = document.createElement("i");
+                barra.style.setProperty("--x", i / patron.length);
+                barra.style.setProperty("--ancho", 1 / patron.length);
+                barra.style.setProperty("--y", semitonos / (max - min));
+                return barra;
+            })
+        );
+        subirA(min);
+    }
+
+    function parar(texto) {
+        clearTimeout(reloj);
+        reloj = 0;
+        boton.textContent = "Escuchar";
+        for (const barra of caja.children) barra.classList.remove("suena");
+        if (texto) estado.textContent = texto;
+    }
+
+    /** Recorre los tonos: sube, y baja sin repetir el más agudo. */
+    function empezar() {
+        const suben = [];
+        for (let t = min; t + Math.max(...patron) <= max; t++) suben.push(t);
+        const tonos = [...suben, ...suben.slice(0, -1).reverse()];
+        let tono = 0;
+        let paso = 0;
+        boton.textContent = "Parar";
+        estado.textContent = `De ${nombre(min)} a ${nombre(max)}, ida y vuelta: ${tonos.length} tonos.`;
+        const seguir = () => {
+            // 1. Terminado un patrón, se respira y se cambia de tono.
+            if (paso === patron.length) {
+                caja.lastElementChild.classList.remove("suena");
+                paso = 0;
+                tono++;
+                if (tono === tonos.length) return parar("Listo. En la app, ahora verías qué notas acertaste.");
+                subirA(tonos[tono]);
+                reloj = setTimeout(seguir, TIEMPO * 2);
+                return;
+            }
+            // 2. Suena la nota y se enciende su barra.
+            [...caja.children].forEach((barra, i) => barra.classList.toggle("suena", i === paso));
+            Sonido.tocar(tonos[tono] + patron[paso], { volumen: 0.3, dura: 1.1 });
+            paso++;
+            reloj = setTimeout(seguir, paso === patron.length ? TIEMPO * 2 : TIEMPO);
+        };
+        subirA(tonos[0]);
+        seguir();
+    }
+
+    boton.hidden = false;
+    boton.addEventListener("click", () => (reloj ? parar() : empezar()));
+    /** Cambiar algo mientras suena empieza de nuevo con lo elegido. */
+    const cambiar = () => {
+        const sonaba = reloj !== 0;
+        parar();
+        armar();
+        if (sonaba) empezar();
+    };
+    for (const elegido of botones) {
+        elegido.addEventListener("click", () => {
+            for (const otro of botones) otro.setAttribute("aria-pressed", otro === elegido);
+            cambiar();
+        });
+    }
+    voz.addEventListener("change", cambiar);
+    // Fuera de la pantalla no debe seguir sonando.
+    new IntersectionObserver(([entrada]) => !entrada.isIntersecting && reloj && parar()).observe(escalera);
+    document.addEventListener("visibilitychange", () => document.hidden && reloj && parar());
+    armar();
+})();
+
 /* ───────── Frase del locutor ───────── */
 
 const frase = buscar("#frase");
